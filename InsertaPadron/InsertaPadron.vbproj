@@ -6,9 +6,9 @@
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{9A038D11-99F3-4F20-ACBB-FA0A7792E7EE}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <StartupObject>Inserta_padrones.My.MyApplication</StartupObject>
-    <RootNamespace>Inserta_padrones</RootNamespace>
-    <AssemblyName>Inserta_padrones</AssemblyName>
+    <StartupObject>InsertaPadron.My.MyApplication</StartupObject>
+    <RootNamespace>InsertaPadron</RootNamespace>
+    <AssemblyName>InsertaPadron</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
@@ -38,7 +38,7 @@
     <DefineDebug>true</DefineDebug>
     <DefineTrace>true</DefineTrace>
     <OutputPath>bin\Debug\</OutputPath>
-    <DocumentationFile>Inserta_padrones.xml</DocumentationFile>
+    <DocumentationFile>InsertaPadron.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
@@ -48,7 +48,7 @@
     <DefineTrace>true</DefineTrace>
     <Optimize>true</Optimize>
     <OutputPath>bin\Release\</OutputPath>
-    <DocumentationFile>Inserta_padrones.xml</DocumentationFile>
+    <DocumentationFile>InsertaPadron.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
   </PropertyGroup>
   <PropertyGroup>
@@ -67,7 +67,7 @@
     <ManifestCertificateThumbprint>7BB55BD5166FF02C52136AE595810BACC19734A4</ManifestCertificateThumbprint>
   </PropertyGroup>
   <PropertyGroup>
-    <ManifestKeyFile>Inserta_padrones_TemporaryKey.pfx</ManifestKeyFile>
+    <ManifestKeyFile>InsertaPadron_TemporaryKey.pfx</ManifestKeyFile>
   </PropertyGroup>
   <PropertyGroup>
     <GenerateManifests>true</GenerateManifests>
@@ -145,7 +145,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="secrets.local.xml.example" />
-    <None Include="Inserta_padrones_TemporaryKey.pfx" />
+    <None Include="InsertaPadron_TemporaryKey.pfx" />
     <None Include="My Project\Application.myapp">
       <Generator>MyApplicationCodeGenerator</Generator>
       <LastGenOutput>Application.Designer.vb</LastGenOutput>

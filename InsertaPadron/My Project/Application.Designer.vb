@@ -32,7 +32,7 @@ Namespace My
 
         <Global.System.Diagnostics.DebuggerStepThroughAttribute()> _
         Protected Overrides Sub OnCreateMainForm()
-            Me.MainForm = Global.Inserta_padrones.frmPrincipal
+            Me.MainForm = Global.InsertaPadron.frmPrincipal
         End Sub
     End Class
 End Namespace

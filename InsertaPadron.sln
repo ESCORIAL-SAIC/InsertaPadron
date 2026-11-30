@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.5.11723.231 stable
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "Inserta_padrones", "Inserta_padrones\Inserta_padrones.vbproj", "{9A038D11-99F3-4F20-ACBB-FA0A7792E7EE}"
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "InsertaPadron", "InsertaPadron\InsertaPadron.vbproj", "{9A038D11-99F3-4F20-ACBB-FA0A7792E7EE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
