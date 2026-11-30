@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="InsertaPadron.Gui.MainWindow"
+        Icon="/escorial_icon.ico"
+        Width="640" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="20" Spacing="12">
+        <Grid ColumnDefinitions="110,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="8">
+            <Label Content="_Padrón" Target="Padron" VerticalAlignment="Center" />
+            <ComboBox Name="Padron" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch"
+                      SelectionChanged="PadronCambio" />
+
+            <Label Grid.Row="1" Content="_Archivo" Target="Archivo" VerticalAlignment="Center" />
+            <TextBox Name="Archivo" Grid.Row="1" Grid.Column="1" IsReadOnly="True" />
+            <Button Grid.Row="1" Grid.Column="2" Content="Elegir..." Click="Elegir" />
+
+            <Label Name="TrimestreLabel" Grid.Row="2" Content="_Trimestre" Target="Trimestre" VerticalAlignment="Center" />
+            <ComboBox Name="Trimestre" Grid.Row="2" Grid.Column="1" SelectedIndex="0">
+                <ComboBoxItem>1° (enero - marzo)</ComboBoxItem>
+                <ComboBoxItem>2° (abril - junio)</ComboBoxItem>
+                <ComboBoxItem>3° (julio - septiembre)</ComboBoxItem>
+                <ComboBoxItem>4° (octubre - diciembre)</ComboBoxItem>
+            </ComboBox>
+
+            <TextBlock Grid.Row="3" Text="Vigencia" VerticalAlignment="Center" />
+            <TextBlock Name="Info" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" />
+        </Grid>
+
+        <ProgressBar Name="Progreso" Height="18" ShowProgressText="True" />
+        <TextBlock Name="Estado" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Name="Ultimas" Content="Últimas cargas" Click="VerUltimas" />
+            <Button Name="Cargar" Content="_Cargar" Classes="accent" IsEnabled="False" Click="CargarClick" />
+        </StackPanel>
+
+        <TextBlock Name="UltimasTexto" FontFamily="monospace" />
+        <TextBlock Name="VersionTexto" Opacity="0.6" FontSize="11" HorizontalAlignment="Right" />
+    </StackPanel>
+</Window>
