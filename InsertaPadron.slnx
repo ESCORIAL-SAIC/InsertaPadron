@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InsertaPadron.Cli/InsertaPadron.Cli.csproj" />
+    <Project Path="src/InsertaPadron.Core/InsertaPadron.Core.csproj" />
+    <Project Path="src/InsertaPadron.Gui/InsertaPadron.Gui.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InsertaPadron.Core.Tests/InsertaPadron.Core.Tests.csproj" />
+  </Folder>
+</Solution>
