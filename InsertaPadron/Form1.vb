@@ -509,6 +509,8 @@ Public Class frmPrincipal
         cmdProcesa_Padron_BSAS_RET.Enabled = False
         cmdProcesa_Padron_SALTA.Enabled = False
         cmdProcesa_Padron_FORMOSA.Enabled = False
+        cmdProcesa_Padron_SANTAFE.Enabled = False
+        cmdProcesa_Padron_SIRCIP.Enabled = False
         rdb_Trim1.Checked = True
 
 
@@ -995,6 +997,67 @@ Public Class frmPrincipal
             alc_perc = separador(7).Trim().Replace(",", ".")
             alc_ret = separador(8).Trim().Replace(",", ".")
             query_acumulada += "INSERT INTO web.iibb_santafe_padron VALUES ('" + cuit + "', '" + fecha_desde + "'::date, '" + fecha_hasta + "'::date, '" + tipo_contrib + "', " + alc_perc + "::numeric, " + alc_ret + "::numeric);"
+            If contador Mod 500 = 0 Then
+                sql.CommandText = query_acumulada
+                sql.ExecuteNonQuery()
+                query_acumulada = ""
+            End If
+            ProgressBar1.Value = contador
+            txtRegistroNro.Text = contador.ToString()
+            txtRegistroNro.Refresh()
+        Next
+        If query_acumulada <> "" Then
+            sql.CommandText = query_acumulada
+            sql.ExecuteNonQuery()
+        End If
+        MyCon.Close()
+        MessageBox.Show("Listo")
+    End Sub
+
+    Private Sub cmdCarga_Padron_SIRCIP_Click(sender As Object, e As EventArgs) Handles cmdCarga_Padron_SIRCIP.Click
+        Dim result As DialogResult = OpenFileDialog1.ShowDialog()
+        If result = Windows.Forms.DialogResult.OK Then
+            Dim path As String = OpenFileDialog1.FileName
+            txtPadron_SIRCIP.Text = path
+            txtFecha_Padron_SIRCIP.Text = vigencia_Padron(path, 9)
+            Dim lista As String() = File.ReadAllLines(path)
+            Dim cantidad As Integer = lista.Count(Function(l) sircip_campos(l) IsNot Nothing)
+            txtCantidad_registros.Text = cantidad.ToString()
+            ProgressBar1.Value = 0
+            ProgressBar1.Minimum = 0
+            ProgressBar1.Maximum = cantidad
+            txtNombre_Padron_a_Procesar.Text = "SIRCIP"
+            txtRegistroNro.Text = "0"
+            Valida_padron_correcto(path, 9)
+        End If
+    End Sub
+
+    Private Sub cmdProcesa_Padron_SIRCIP_Click(sender As Object, e As EventArgs) Handles cmdProcesa_Padron_SIRCIP.Click
+        Dim readText() As String = File.ReadAllLines(txtPadron_SIRCIP.Text)
+
+        'valido todo el archivo antes de insertar: solo se tolera la cabecera (linea 1) y lineas vacias
+        Dim registros As New List(Of String())
+        For i As Integer = 0 To readText.Length - 1
+            If readText(i).Trim() = "" Then Continue For
+            Dim c() As String = sircip_campos(readText(i))
+            If c Is Nothing Then
+                If i = 0 Then Continue For
+                MessageBox.Show("Linea " & (i + 1) & " invalida, no se inserto nada:" & vbCrLf & readText(i), "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Exit Sub
+            End If
+            registros.Add(c)
+        Next
+
+        Dim MyCon As New Odbc.OdbcConnection()
+        MyCon.ConnectionString = Secrets.EscorialConnectionString
+        Dim sql As OdbcCommand = MyCon.CreateCommand()
+        MyCon.Open()
+        Dim contador As Integer = 0
+        Dim query_acumulada As String = ""
+        For Each c As String() In registros
+            contador += 1
+            'campos ya validados (solo digitos / letra A-X), sin riesgo de inyeccion
+            query_acumulada += "INSERT INTO web.iibb_sircip_padron (periodo, cuit, jurisdiccion_sede, crc, letra_alicuota, alicuota, campo7) VALUES ('" + c(0) + "', '" + c(1) + "', '" + c(2) + "', '" + c(3) + "', '" + c(4) + "', " + c(5) + ", '" + c(6) + "') ON CONFLICT (periodo, cuit) DO NOTHING;"
             If contador Mod 500 = 0 Then
                 sql.CommandText = query_acumulada
                 sql.ExecuteNonQuery()

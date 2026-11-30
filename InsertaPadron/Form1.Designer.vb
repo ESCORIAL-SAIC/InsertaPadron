@@ -108,6 +108,14 @@ Partial Class frmPrincipal
         Me.cmdCarga_Padron_FORMOSA = New System.Windows.Forms.Button()
         Me.txtFecha_Padron_FORMOSA = New System.Windows.Forms.TextBox()
         Me.cmdProcesa_Padron_FORMOSA = New System.Windows.Forms.Button()
+        Me.Label35 = New System.Windows.Forms.Label()
+        Me.Label36 = New System.Windows.Forms.Label()
+        Me.txtPadron_SIRCIP = New System.Windows.Forms.TextBox()
+        Me.cmdCarga_Padron_SIRCIP = New System.Windows.Forms.Button()
+        Me.txtFecha_Padron_SIRCIP = New System.Windows.Forms.TextBox()
+        Me.cmdProcesa_Padron_SIRCIP = New System.Windows.Forms.Button()
+        Me.txt_SIRCIP_Ultima = New System.Windows.Forms.TextBox()
+        Me.Label37 = New System.Windows.Forms.Label()
         Me.GroupBox1.SuspendLayout()
         Me.GroupBox2.SuspendLayout()
         Me.SuspendLayout()
@@ -628,6 +636,10 @@ Partial Class frmPrincipal
         '
         'GroupBox1
         '
+        Me.GroupBox1.Controls.Add(Me.txt_SIRCIP_Ultima)
+        Me.GroupBox1.Controls.Add(Me.Label37)
+        Me.GroupBox1.Controls.Add(Me.txt_SantaFe_Ultima)
+        Me.GroupBox1.Controls.Add(Me.Label34)
         Me.GroupBox1.Controls.Add(Me.txt_Formosa_Ultima)
         Me.GroupBox1.Controls.Add(Me.Label31)
         Me.GroupBox1.Controls.Add(Me.txt_Salta_Ultima)
@@ -643,9 +655,9 @@ Partial Class frmPrincipal
         Me.GroupBox1.Controls.Add(Me.txt_bsas_CABA_ultima)
         Me.GroupBox1.Controls.Add(Me.txt_bsas_PERC_ultima)
         Me.GroupBox1.Controls.Add(Me.txt_bsas_RET_ultima)
-        Me.GroupBox1.Location = New System.Drawing.Point(640, 422)
+        Me.GroupBox1.Location = New System.Drawing.Point(640, 452)
         Me.GroupBox1.Name = "GroupBox1"
-        Me.GroupBox1.Size = New System.Drawing.Size(452, 273)
+        Me.GroupBox1.Size = New System.Drawing.Size(452, 345)
         Me.GroupBox1.TabIndex = 56
         Me.GroupBox1.TabStop = False
         Me.GroupBox1.Text = "ULTIMA FECHA -PADRONES CARGADOS"
@@ -772,6 +784,81 @@ Partial Class frmPrincipal
         Me.Label34.TabIndex = 62
         Me.Label34.Text = "SANTA FE"
         '
+        'txt_SIRCIP_Ultima
+        '
+        Me.txt_SIRCIP_Ultima.Enabled = False
+        Me.txt_SIRCIP_Ultima.Location = New System.Drawing.Point(202, 315)
+        Me.txt_SIRCIP_Ultima.Name = "txt_SIRCIP_Ultima"
+        Me.txt_SIRCIP_Ultima.Size = New System.Drawing.Size(139, 20)
+        Me.txt_SIRCIP_Ultima.TabIndex = 85
+        Me.txt_SIRCIP_Ultima.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
+        '
+        'Label37
+        '
+        Me.Label37.AutoSize = True
+        Me.Label37.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label37.Location = New System.Drawing.Point(34, 315)
+        Me.Label37.Name = "Label37"
+        Me.Label37.Size = New System.Drawing.Size(56, 16)
+        Me.Label37.TabIndex = 84
+        Me.Label37.Text = "SIRCIP"
+        '
+        'Label35
+        '
+        Me.Label35.AutoSize = True
+        Me.Label35.Font = New System.Drawing.Font("Microsoft YaHei", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label35.Location = New System.Drawing.Point(17, 407)
+        Me.Label35.Name = "Label35"
+        Me.Label35.Size = New System.Drawing.Size(66, 22)
+        Me.Label35.TabIndex = 79
+        Me.Label35.Text = "SIRCIP"
+        '
+        'Label36
+        '
+        Me.Label36.AutoSize = True
+        Me.Label36.Font = New System.Drawing.Font("Microsoft YaHei", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label36.Location = New System.Drawing.Point(205, 407)
+        Me.Label36.Name = "Label36"
+        Me.Label36.Size = New System.Drawing.Size(200, 22)
+        Me.Label36.TabIndex = 80
+        Me.Label36.Text = "web.iibb_sircip_padron"
+        '
+        'txtPadron_SIRCIP
+        '
+        Me.txtPadron_SIRCIP.Enabled = False
+        Me.txtPadron_SIRCIP.Font = New System.Drawing.Font("Microsoft Sans Serif", 6.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtPadron_SIRCIP.Location = New System.Drawing.Point(493, 411)
+        Me.txtPadron_SIRCIP.Name = "txtPadron_SIRCIP"
+        Me.txtPadron_SIRCIP.Size = New System.Drawing.Size(270, 18)
+        Me.txtPadron_SIRCIP.TabIndex = 81
+        '
+        'cmdCarga_Padron_SIRCIP
+        '
+        Me.cmdCarga_Padron_SIRCIP.Location = New System.Drawing.Point(782, 411)
+        Me.cmdCarga_Padron_SIRCIP.Name = "cmdCarga_Padron_SIRCIP"
+        Me.cmdCarga_Padron_SIRCIP.Size = New System.Drawing.Size(75, 23)
+        Me.cmdCarga_Padron_SIRCIP.TabIndex = 82
+        Me.cmdCarga_Padron_SIRCIP.Text = "Cargar"
+        Me.cmdCarga_Padron_SIRCIP.UseVisualStyleBackColor = True
+        '
+        'txtFecha_Padron_SIRCIP
+        '
+        Me.txtFecha_Padron_SIRCIP.Enabled = False
+        Me.txtFecha_Padron_SIRCIP.Location = New System.Drawing.Point(876, 411)
+        Me.txtFecha_Padron_SIRCIP.Name = "txtFecha_Padron_SIRCIP"
+        Me.txtFecha_Padron_SIRCIP.Size = New System.Drawing.Size(139, 20)
+        Me.txtFecha_Padron_SIRCIP.TabIndex = 83
+        Me.txtFecha_Padron_SIRCIP.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
+        '
+        'cmdProcesa_Padron_SIRCIP
+        '
+        Me.cmdProcesa_Padron_SIRCIP.Location = New System.Drawing.Point(1032, 411)
+        Me.cmdProcesa_Padron_SIRCIP.Name = "cmdProcesa_Padron_SIRCIP"
+        Me.cmdProcesa_Padron_SIRCIP.Size = New System.Drawing.Size(75, 23)
+        Me.cmdProcesa_Padron_SIRCIP.TabIndex = 86
+        Me.cmdProcesa_Padron_SIRCIP.Text = "Procesar"
+        Me.cmdProcesa_Padron_SIRCIP.UseVisualStyleBackColor = True
+        '
         'GroupBox2
         '
         Me.GroupBox2.Controls.Add(Me.txtNombre_Padron_a_Procesar)
@@ -783,7 +870,7 @@ Partial Class frmPrincipal
         Me.GroupBox2.Controls.Add(Me.ProgressBar1)
         Me.GroupBox2.Controls.Add(Me.Label9)
         Me.GroupBox2.Controls.Add(Me.txtCantidad_registros)
-        Me.GroupBox2.Location = New System.Drawing.Point(35, 422)
+        Me.GroupBox2.Location = New System.Drawing.Point(35, 452)
         Me.GroupBox2.Name = "GroupBox2"
         Me.GroupBox2.Size = New System.Drawing.Size(586, 273)
         Me.GroupBox2.TabIndex = 57
@@ -941,7 +1028,13 @@ Partial Class frmPrincipal
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(1114, 711)
+        Me.ClientSize = New System.Drawing.Size(1114, 811)
+        Me.Controls.Add(Me.cmdProcesa_Padron_SIRCIP)
+        Me.Controls.Add(Me.txtFecha_Padron_SIRCIP)
+        Me.Controls.Add(Me.cmdCarga_Padron_SIRCIP)
+        Me.Controls.Add(Me.txtPadron_SIRCIP)
+        Me.Controls.Add(Me.Label36)
+        Me.Controls.Add(Me.Label35)
         Me.Controls.Add(Me.cmdProcesa_Padron_SANTAFE)
         Me.Controls.Add(Me.txtFecha_Padron_SANTAFE)
         Me.Controls.Add(Me.cmdCarga_Padron_SANTAFE)
@@ -1097,4 +1190,12 @@ Partial Class frmPrincipal
     Friend WithEvents Label32 As Label
     Friend WithEvents Label33 As Label
     Friend WithEvents Label34 As Label
+    Friend WithEvents Label35 As Label
+    Friend WithEvents Label36 As Label
+    Friend WithEvents txtPadron_SIRCIP As TextBox
+    Friend WithEvents cmdCarga_Padron_SIRCIP As Button
+    Friend WithEvents txtFecha_Padron_SIRCIP As TextBox
+    Friend WithEvents cmdProcesa_Padron_SIRCIP As Button
+    Friend WithEvents txt_SIRCIP_Ultima As TextBox
+    Friend WithEvents Label37 As Label
 End Class
