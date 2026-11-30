@@ -61,10 +61,35 @@ public static class Base
         foreach (var p in Padrones.Todos)
         {
             await using var cmd = new NpgsqlCommand($"SELECT max({Ident(p.ColumnaUltima)})::text FROM {p.Tabla}", con);
-            r.Add((p, await cmd.ExecuteScalarAsync(ct) as string ?? "(vacía)"));
+            r.Add((p, FormatoFecha(await cmd.ExecuteScalarAsync(ct) as string)));
         }
         return r;
     }
+
+    /// <summary>aaaa-mm-dd → dd/mm/aaaa; periodo aaaamm → mm/aaaa; null → (vacía).</summary>
+    internal static string FormatoFecha(string? s) => s switch
+    {
+        null => "(vacía)",
+        { Length: 10 } when s[4] == '-' && s[7] == '-' => $"{s[8..]}/{s[5..7]}/{s[..4]}",
+        { Length: 6 } when s.All(char.IsAsciiDigit) => $"{s[4..]}/{s[..4]}",
+        _ => s,
+    };
+
+    /// <summary>Mensaje en castellano para mostrar al usuario.</summary>
+    public static string MensajeError(Exception e) => e switch
+    {
+        PostgresException { SqlState: "28P01" or "28000" } => "Usuario o contraseña de la base incorrectos.",
+        PostgresException { SqlState: "3D000" } => "La base de datos no existe. Revisá Database= en la conexión.",
+        PostgresException { SqlState: "42P01" } p => $"Falta una tabla en la base: {p.MessageText}",
+        PostgresException { SqlState: "23505" } p => $"Registro duplicado ({p.ConstraintName}).",
+        PostgresException p => $"La base rechazó los datos: {p.MessageText}",
+        NpgsqlException n when n.InnerException is TimeoutException || n.Message.Contains("Timeout") =>
+            "La base no respondió a tiempo. Revisá la red o el servidor.",
+        NpgsqlException => "No se pudo conectar a la base. Revisá Host= y Port= en la conexión y que el servidor esté accesible.",
+        ArgumentException when e.Message.Contains("onnection string") || e.Message.Contains("keyword") =>
+            $"Cadena de conexión inválida: {e.Message}",
+        _ => e.Message,
+    };
 
     /// <summary>El VB hacía INSERT ... VALUES sin columnas: equivale a las primeras N de la tabla.</summary>
     static async Task<string[]> PrimerasColumnasAsync(NpgsqlConnection con, Padron padron, string archivo, CancellationToken ct)

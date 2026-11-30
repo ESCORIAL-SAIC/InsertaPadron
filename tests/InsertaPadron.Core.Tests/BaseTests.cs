@@ -60,9 +60,17 @@ public class BaseTests
             $"CREATE TABLE IF NOT EXISTS {p.Tabla} ({p.ColumnaUltima} text);"));
         await Sql($"CREATE SCHEMA IF NOT EXISTS web;\n{tablas}");
 
-        var r = await Base.UltimasCargasAsync(Pg);
+        await Sql("""
+            DROP TABLE IF EXISTS web.iibb_caba_padron; CREATE TABLE web.iibb_caba_padron (fecha_desde date);
+            INSERT INTO web.iibb_caba_padron VALUES ('2026-12-01'), ('2026-11-01');
+            DROP TABLE IF EXISTS web.iibb_formosa_padron; CREATE TABLE web.iibb_formosa_padron (fecha_desde date);
+            """);
+
+        var r = (await Base.UltimasCargasAsync(Pg)).ToDictionary(x => x.Padron.Id, x => x.Ultima);
 
         Assert.Equal(Padrones.Todos.Count, r.Count);
+        Assert.Equal("01/12/2026", r["caba"]);
+        Assert.Equal("(vacía)", r["formosa"]);
     }
 
     [Fact]

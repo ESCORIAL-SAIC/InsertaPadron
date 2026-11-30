@@ -49,7 +49,7 @@ try
 }
 catch (Exception e) when (e is ArgumentException or FormatException or IOException or InvalidOperationException or Npgsql.NpgsqlException)
 {
-    Console.Error.WriteLine($"Error: {e.Message}");
+    Console.Error.WriteLine($"Error: {Base.MensajeError(e)}");
     return 1;
 }
 

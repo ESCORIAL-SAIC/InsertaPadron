@@ -150,4 +150,18 @@ public class PadronesTests : IDisposable
     {
         Assert.Equal("a\\tb\t\\\\\t\\N", Base.LineaCopy(["a\tb", "\\", null]));
     }
+
+    [Theory]
+    [InlineData("2026-12-01", "01/12/2026")]
+    [InlineData("202701", "01/2027")]
+    [InlineData(null, "(vacía)")]
+    [InlineData("otra cosa", "otra cosa")]
+    public void FormatoFecha_de_ultimas_cargas(string? valor, string esperado) => Assert.Equal(esperado, Base.FormatoFecha(valor));
+
+    [Fact]
+    public async Task Sin_servidor_el_error_es_legible()
+    {
+        var e = await Assert.ThrowsAnyAsync<Exception>(() => Base.UltimasCargasAsync("Host=127.0.0.1;Port=1;Username=x;Password=x;Timeout=2"));
+        Assert.StartsWith("No se pudo conectar a la base", Base.MensajeError(e));
+    }
 }

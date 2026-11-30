@@ -34,7 +34,7 @@
             <Button Name="Cargar" Content="_Cargar" Classes="accent" IsEnabled="False" Click="CargarClick" />
         </StackPanel>
 
-        <TextBlock Name="UltimasTexto" FontFamily="monospace" />
+        <TextBlock Name="UltimasTexto" FontFamily="monospace" TextWrapping="Wrap" />
         <TextBlock Name="VersionTexto" Opacity="0.6" FontSize="11" HorizontalAlignment="Right" />
     </StackPanel>
 </Window>

@@ -76,7 +76,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            Estado.Text = $"Error, no se insertó nada: {ex.Message}";
+            Estado.Text = $"No se insertó nada. {Base.MensajeError(ex)}";
         }
         finally { IsEnabled = true; }
     }
@@ -89,7 +89,7 @@ public partial class MainWindow : Window
             var r = await Task.Run(() => Base.UltimasCargasAsync());
             UltimasTexto.Text = string.Join("\n", r.Select(x => $"{x.Padron.Nombre,-25} {x.Ultima}"));
         }
-        catch (Exception ex) { UltimasTexto.Text = $"Error: {ex.Message}"; }
+        catch (Exception ex) { UltimasTexto.Text = $"Error: {Base.MensajeError(ex)}"; }
         finally { Ultimas.IsEnabled = true; }
     }
 }
