@@ -52,6 +52,19 @@ Module Module1
     Public Function vigencia_Padron(ruta_padron As String, padron As Integer)
         Dim fecha_padron As String = ""
 
+        'SIRCIP: periodo aaaamm de la primera fila de datos (la cabecera es opcional)
+        If padron = 9 Then
+            Dim meses() As String = {"Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"}
+            For Each linea As String In File.ReadLines(ruta_padron).Take(2)
+                Dim c() As String = sircip_campos(linea)
+                If c IsNot Nothing Then
+                    Dim mes As Integer = CInt(c(0).Substring(4, 2))
+                    If mes >= 1 And mes <= 12 Then Return meses(mes - 1) & " " & c(0).Substring(0, 4)
+                End If
+            Next
+            Return ""
+        End If
+
         'variables para leer linea por linea el archivo
         Dim readText() As String = File.ReadAllLines(ruta_padron)
         Dim s As String
@@ -279,6 +292,22 @@ Module Module1
 
     Public Sub Valida_padron_correcto(ruta_padron As String, padron As Integer)
         Dim fecha_padron As String
+
+        'VALIDO SI ES EL PADRON SIRCIP (primera fila de datos, con o sin cabecera)
+        If padron = 9 Then
+            If File.ReadLines(ruta_padron).Take(2).Any(Function(l) sircip_campos(l) IsNot Nothing) Then
+                frmPrincipal.cmdProcesa_Padron_SIRCIP.Enabled = True
+            Else
+                MessageBox.Show("PADRON SELECCIONADO INCORRECTO", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                frmPrincipal.txtPadron_SIRCIP.Text = ""
+                frmPrincipal.txtFecha_Padron_SIRCIP.Text = ""
+                frmPrincipal.txtNombre_Padron_a_Procesar.Text = ""
+                frmPrincipal.txtRegistroNro.Text = ""
+                frmPrincipal.txtCantidad_registros.Text = ""
+                frmPrincipal.cmdProcesa_Padron_SIRCIP.Enabled = False
+            End If
+            Exit Sub
+        End If
         'variables para leer linea por linea el archivo
         Dim readText() As String = File.ReadAllLines(ruta_padron)
         Dim s As String
@@ -493,6 +522,31 @@ Module Module1
     End Sub
 
 
+    'Tabla oficial SIRCIP (FAQ Comarb Evento 290): letra -> alicuota %
+    Private ReadOnly sircip_letras As String = "ABCDEFGHIJKLMNOPQRSTUVWX"
+    Private ReadOnly sircip_alicuotas() As String = {"0.00", "0.01", "0.05", "0.10", "0.20", "0.30", "0.40", "0.50", "0.60", "0.70", "0.80", "1.00", "1.20", "1.40", "1.50", "1.60", "1.80", "2.00", "2.50", "3.00", "3.50", "4.00", "4.50", "5.00"}
+
+    'Devuelve {periodo, cuit, jurisdiccion_sede, crc, letra, alicuota, campo7} o Nothing si la linea no es un registro valido.
+    'Se parsea desde los extremos porque la razon social puede traer comas.
+    Public Function sircip_campos(s As String) As String()
+        Dim c() As String = s.Trim().Split(","c)
+        If c.Length < 7 Then Return Nothing
+        Dim n As Integer = c.Length
+        Dim periodo As String = c(0).Trim()
+        Dim cuit As String = c(1).Trim()
+        Dim jur As String = c(n - 4).Trim()
+        Dim crc As String = c(n - 3).Trim()
+        Dim letra As String = c(n - 2).Trim().ToUpper()
+        Dim campo7 As String = c(n - 1).Trim()
+        If Not System.Text.RegularExpressions.Regex.IsMatch(periodo, "^\d{6}$") Then Return Nothing
+        If Not System.Text.RegularExpressions.Regex.IsMatch(cuit, "^\d{11}$") Then Return Nothing
+        If Not System.Text.RegularExpressions.Regex.IsMatch(jur, "^\d{1,10}$") Then Return Nothing
+        If Not System.Text.RegularExpressions.Regex.IsMatch(crc, "^\d{1,5}$") Then Return Nothing
+        If Not System.Text.RegularExpressions.Regex.IsMatch(campo7, "^\d{25}$") Then Return Nothing
+        If letra.Length <> 1 OrElse sircip_letras.IndexOf(letra) < 0 Then Return Nothing
+        Return {periodo, cuit, jur, crc, letra, sircip_alicuotas(sircip_letras.IndexOf(letra)), campo7}
+    End Function
+
     Public Sub ultimos_padrones_cargados()
         Dim MyCon As New Odbc.OdbcConnection()
         MyCon.ConnectionString = Secrets.EscorialConnectionString
@@ -511,6 +565,11 @@ Module Module1
         Dim reader8 As OdbcDataReader = command8.ExecuteReader()
         reader8.Read()
         frmPrincipal.txt_SantaFe_Ultima.Text = reader8(0).ToString()
+
+        Dim command9 As OdbcCommand = New OdbcCommand("select max(periodo) from web.iibb_sircip_padron", MyCon)
+        Dim reader9 As OdbcDataReader = command9.ExecuteReader()
+        reader9.Read()
+        frmPrincipal.txt_SIRCIP_Ultima.Text = reader9(0).ToString()
 
 
         Dim reader As OdbcDataReader = command.ExecuteReader()
