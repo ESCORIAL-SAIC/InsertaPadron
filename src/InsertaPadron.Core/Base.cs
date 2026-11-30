@@ -23,9 +23,11 @@ public static class Base
     /// <summary>
     /// Carga el archivo en una sola transacción: si una línea falla no queda nada insertado.
     /// Usa COPY a una tabla temporal y después INSERT ... SELECT (permite ON CONFLICT).
+    /// Si el período ya está cargado tira <see cref="YaCargadoException"/>, salvo con
+    /// <paramref name="reemplazar"/> (borra ese período y carga de nuevo, en la misma transacción).
     /// </summary>
     public static async Task<int> CargarAsync(Padron padron, string archivo, Opciones? opciones = null,
-        IProgress<int>? progreso = null, string? conexion = null, CancellationToken ct = default)
+        IProgress<int>? progreso = null, string? conexion = null, bool reemplazar = false, CancellationToken ct = default)
     {
         await using var con = new NpgsqlConnection(conexion ?? Conexion());
         await con.OpenAsync(ct);
@@ -44,6 +46,22 @@ public static class Base
                 if (fila.Length != columnas.Length) throw new FormatException($"Se esperaban {columnas.Length} campos y hay {fila.Length}");
                 await copy.WriteLineAsync(LineaCopy(fila));
                 if (++n % 1000 == 0) progreso?.Report(n);
+            }
+        }
+        // ponytail: el período se detecta por ColumnaUltima (fecha_desde/periodo); si la tabla no la carga, no se chequea.
+        if (columnas.Contains(padron.ColumnaUltima))
+        {
+            var col = Ident(padron.ColumnaUltima);
+            var filtro = $"FROM {padron.Tabla} WHERE {col} IN (SELECT DISTINCT {col} FROM carga)";
+            if (reemplazar)
+                await Ejecutar(con, $"DELETE {filtro}", ct);
+            else if (!padron.IgnorarDuplicados)
+            {
+                await using var cmd = new NpgsqlCommand($"SELECT count(*), string_agg(DISTINCT {col}::text, ', ') {filtro}", con);
+                await using var rd = await cmd.ExecuteReaderAsync(ct);
+                await rd.ReadAsync(ct);
+                if (rd.GetInt64(0) > 0)
+                    throw new YaCargadoException(padron, rd.GetInt64(0), string.Join(", ", rd.GetString(1).Split(", ").Select(FormatoFecha)));
             }
         }
         var conflicto = padron.IgnorarDuplicados ? " ON CONFLICT DO NOTHING" : "";
@@ -125,6 +143,12 @@ public static class Base
         }
         return sb.ToString();
     }
+}
+
+public sealed class YaCargadoException(Padron padron, long registros, string periodos)
+    : InvalidOperationException($"{padron.Nombre} {periodos} ya está cargado ({registros} registros). No se insertó nada.")
+{
+    public string Periodos { get; } = periodos;
 }
 
 public static class AppInfo

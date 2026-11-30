@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>insertapadron-cli</AssemblyName>
+    <AssemblyName>inspa</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

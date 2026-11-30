@@ -29,7 +29,7 @@ public sealed record Padron(
     {
         opciones ??= new Opciones();
         int nroLinea = 0, ordinal = 0;
-        foreach (var linea in File.ReadLines(archivo))
+        foreach (var linea in Archivos.Lineas(archivo))
         {
             nroLinea++;
             if (string.IsNullOrWhiteSpace(linea)) continue;
@@ -43,7 +43,26 @@ public sealed record Padron(
         }
     }
 
-    static IReadOnlyList<string> Cabecera(string archivo) => File.ReadLines(archivo).Take(LineasCabecera).ToList();
+    static IReadOnlyList<string> Cabecera(string archivo) => Archivos.Lineas(archivo).Take(LineasCabecera).ToList();
+}
+
+/// <summary>Lee un .txt/.csv, o un .zip con un solo archivo adentro (ARBA y AGIP publican comprimido).</summary>
+public static class Archivos
+{
+    public static IEnumerable<string> Lineas(string archivo)
+    {
+        if (!archivo.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var l in File.ReadLines(archivo)) yield return l;
+            yield break;
+        }
+        using var zip = System.IO.Compression.ZipFile.OpenRead(archivo);
+        var entradas = zip.Entries.Where(e => e.Length > 0 && !e.FullName.EndsWith('/')).ToList();
+        if (entradas.Count != 1)
+            throw new FormatException($"El zip tiene {entradas.Count} archivos; tiene que tener uno solo (descomprimilo y elegí el padrón).");
+        using var lector = new StreamReader(entradas[0].Open());
+        while (lector.ReadLine() is { } l) yield return l;
+    }
 }
 
 public static class Padrones

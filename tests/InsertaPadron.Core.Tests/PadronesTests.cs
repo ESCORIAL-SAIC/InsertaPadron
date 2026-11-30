@@ -164,4 +164,46 @@ public class PadronesTests : IDisposable
         var e = await Assert.ThrowsAnyAsync<Exception>(() => Base.UltimasCargasAsync("Host=127.0.0.1;Port=1;Username=x;Password=x;Timeout=2"));
         Assert.StartsWith("No se pudo conectar a la base", Base.MensajeError(e));
     }
+
+    [Fact]
+    public void Lee_el_padron_dentro_de_un_zip()
+    {
+        var txt = Archivo("A;B;C;D;E;F;G;H;I", "x;01122026;31122026;20123456789;RI;y;z;1,5;0,75");
+        var zip = Path.ChangeExtension(Path.GetTempFileName(), ".zip");
+        temporales.Add(zip);
+        using (var z = System.IO.Compression.ZipFile.Open(zip, System.IO.Compression.ZipArchiveMode.Create))
+            using (var w = new StreamWriter(z.CreateEntry("padron/santafe.txt").Open())) w.Write(File.ReadAllText(txt));
+
+        Assert.True(P("santafe").EsValido(zip));
+        Assert.Equal("20123456789", P("santafe").Leer(zip).Single()[0]);
+    }
+
+    [Fact]
+    public void Zip_con_varios_archivos_da_error_claro()
+    {
+        var zip = Path.ChangeExtension(Path.GetTempFileName(), ".zip");
+        temporales.Add(zip);
+        using (var z = System.IO.Compression.ZipFile.Open(zip, System.IO.Compression.ZipArchiveMode.Create))
+            foreach (var n in new[] { "a.txt", "b.txt" })
+                using (var w = new StreamWriter(z.CreateEntry(n).Open())) w.WriteLine("x");
+
+        var e = Assert.Throws<FormatException>(() => P("santafe").EsValido(zip));
+        Assert.Contains("tiene 2 archivos", e.Message);
+    }
+
+    static Actualizacion.Release R(string tag, bool pre = false) => new(tag, $"https://x/{tag}", pre, false);
+
+    [Theory]
+    [InlineData("1.1.0", "1.2.0")]        // estable ve solo estables
+    [InlineData("1.1.0-rc.1", "1.3.0-rc.2")] // un rc ve también rc nuevos
+    [InlineData("1.3.0-rc.2", null)]      // ya es la última
+    [InlineData("1.0.0-dev", null)]       // build local: no avisa
+    public void Elige_la_actualizacion_que_corresponde(string actual, string? esperada)
+    {
+        var releases = new[] { R("1.1.0"), R("1.2.0"), R("1.3.0-rc.1", true), R("1.3.0-rc.2", true), R("1.1.0-rc.1", true) };
+        Assert.Equal(esperada, Actualizacion.Elegir(actual, releases)?.Tag);
+    }
+
+    [Fact]
+    public void La_estable_es_mayor_que_sus_rc() => Assert.Equal("1.3.0", Actualizacion.Elegir("1.3.0-rc.5", [R("1.3.0")])?.Tag);
 }

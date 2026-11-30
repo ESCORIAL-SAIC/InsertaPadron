@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using InsertaPadron.Core;
@@ -16,6 +17,25 @@ public partial class MainWindow : Window
         VersionTexto.Text = $"Versión {AppInfo.Version}";
         Padron.ItemsSource = Padrones.Todos.Select(p => p.Nombre).ToList();
         Padron.SelectedIndex = 0;
+        AddHandler(DragDrop.DropEvent, Soltar);
+        BuscarVersion();
+    }
+
+    async void BuscarVersion()
+    {
+        if (await Actualizacion.BuscarAsync(AppInfo.Version) is not { } r) return;
+        AvisoVersionTexto.Text = $"Hay una versión nueva: {r.Tag}.";
+        AvisoVersionLink.NavigateUri = new Uri(r.Url);
+        AvisoVersion.IsVisible = true;
+    }
+
+    void Soltar(object? s, DragEventArgs e)
+    {
+        if (e.DataTransfer.TryGetFiles()?.FirstOrDefault()?.TryGetLocalPath() is { } ruta)
+        {
+            Archivo.Text = ruta;
+            Revisar();
+        }
     }
 
     Padron Actual => Padrones.Todos[Padron.SelectedIndex];
@@ -41,6 +61,7 @@ public partial class MainWindow : Window
     async void Revisar()
     {
         Cargar.IsEnabled = false;
+        Confirmar.IsVisible = false;
         Info.Text = Estado.Text = "";
         Progreso.Value = 0;
         if (string.IsNullOrEmpty(Archivo.Text)) return;
@@ -63,16 +84,38 @@ public partial class MainWindow : Window
 
     Opciones Opciones() => new(Trimestre.SelectedIndex + 1);
 
-    async void CargarClick(object? s, RoutedEventArgs e)
+    void CargarClick(object? s, RoutedEventArgs e) => Ejecutar(false);
+    void Reemplazar(object? s, RoutedEventArgs e) => Ejecutar(true);
+
+    void CancelarReemplazo(object? s, RoutedEventArgs e)
+    {
+        Confirmar.IsVisible = false;
+        Cargar.IsEnabled = true;
+        Estado.Text = "Carga cancelada: no se insertó nada.";
+    }
+
+    async void Ejecutar(bool reemplazar)
     {
         var (p, ruta, op) = (Actual, Archivo.Text!, Opciones());
         IsEnabled = false;
+        Confirmar.IsVisible = false;
+        Progreso.Value = 0;
         Estado.Text = $"Cargando {p.Nombre}...";
         try
         {
-            var n = await Task.Run(() => Base.CargarAsync(p, ruta, op, new Progress<int>(i => Progreso.Value = i)));
+            // Progress se crea acá (hilo de UI) para que reporte en él; dentro de Task.Run reportaría desde otro hilo.
+            var progreso = new Progress<int>(i => Progreso.Value = i);
+            var n = await Task.Run(() => Base.CargarAsync(p, ruta, op, progreso, reemplazar: reemplazar));
             Progreso.Value = Progreso.Maximum;
-            Estado.Text = $"Listo: {n} registros cargados en {p.Tabla}";
+            Estado.Text = $"Listo: {n} registros cargados en {p.Tabla}" + (reemplazar ? " (reemplazó la carga anterior)" : "");
+        }
+        catch (YaCargadoException ex)
+        {
+            Progreso.Value = 0;
+            Estado.Text = "";
+            ConfirmarTexto.Text = $"{ex.Message}\n¿Reemplazar? Se borra lo cargado de {ex.Periodos} y se carga este archivo.";
+            Confirmar.IsVisible = true;
+            Cargar.IsEnabled = false;
         }
         catch (Exception ex)
         {
