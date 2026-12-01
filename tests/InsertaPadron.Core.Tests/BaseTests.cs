@@ -109,4 +109,28 @@ public class BaseTests
         Assert.Equal(1L, await Valor("SELECT count(*) FROM web.iibb_sircip_padron"));
         Assert.Equal(0.05m, await Valor("SELECT alicuota FROM web.iibb_sircip_padron"));
     }
+
+    [Fact]
+    public async Task Periodo_ya_cargado_no_duplica_salvo_reemplazar()
+    {
+        Assert.SkipWhen(Pg is null, "Sin INSERTAPADRON_TEST_PG");
+        await Sql("""
+            CREATE SCHEMA IF NOT EXISTS web;
+            DROP TABLE IF EXISTS web.iibb_salta_padron_riesgo;
+            CREATE TABLE web.iibb_salta_padron_riesgo (cuit varchar(11), actividades text, riesgo text, fecha_desde date, fecha_hasta date);
+            INSERT INTO web.iibb_salta_padron_riesgo VALUES ('20000000000', 'x', 'BAJO', '2026-01-01', '2026-03-31');
+            """);
+        var f = Archivo("CUIT\tRAZON SOCIAL\tACTIVIDADES\tRIESGO", "20123456789\tEMPRESA SA\t461010\tALTO", "30123456789\tOTRA SA\t461010\tBAJO");
+        var salta = Padrones.Buscar("salta")!;
+        var t2 = new Opciones(2, 2026);
+
+        Assert.Equal(2, await Base.CargarAsync(salta, f, t2, conexion: Pg)); // otro trimestre: carga
+        var e = await Assert.ThrowsAsync<YaCargadoException>(() => Base.CargarAsync(salta, f, t2, conexion: Pg));
+        Assert.Contains("01/04/2026", e.Message);
+        Assert.Equal(3L, await Valor("SELECT count(*) FROM web.iibb_salta_padron_riesgo"));
+
+        Assert.Equal(2, await Base.CargarAsync(salta, f, t2, conexion: Pg, reemplazar: true));
+        Assert.Equal(3L, await Valor("SELECT count(*) FROM web.iibb_salta_padron_riesgo"));
+        Assert.Equal("BAJO", await Valor("SELECT riesgo FROM web.iibb_salta_padron_riesgo WHERE fecha_desde = '2026-01-01'"));
+    }
 }

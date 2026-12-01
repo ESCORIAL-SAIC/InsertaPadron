@@ -3,15 +3,23 @@
         x:Class="InsertaPadron.Gui.MainWindow"
         Icon="/escorial_icon.ico"
         Width="640" SizeToContent="Height" CanResize="False"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
     <StackPanel Margin="20" Spacing="12">
+        <Border Name="AvisoVersion" IsVisible="False" Background="#FFF4CE" CornerRadius="4" Padding="10,6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Name="AvisoVersionTexto" Foreground="#5C4400" VerticalAlignment="Center" />
+                <HyperlinkButton Name="AvisoVersionLink" Content="Descargar" Padding="0" />
+            </StackPanel>
+        </Border>
         <Grid ColumnDefinitions="110,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="8">
             <Label Content="_Padrón" Target="Padron" VerticalAlignment="Center" />
             <ComboBox Name="Padron" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch"
                       SelectionChanged="PadronCambio" />
 
             <Label Grid.Row="1" Content="_Archivo" Target="Archivo" VerticalAlignment="Center" />
-            <TextBox Name="Archivo" Grid.Row="1" Grid.Column="1" IsReadOnly="True" />
+            <TextBox Name="Archivo" Grid.Row="1" Grid.Column="1" IsReadOnly="True"
+                     PlaceholderText="Elegí o arrastrá el archivo (.txt, .csv o .zip)" />
             <Button Grid.Row="1" Grid.Column="2" Content="Elegir..." Click="Elegir" />
 
             <Label Name="TrimestreLabel" Grid.Row="2" Content="_Trimestre" Target="Trimestre" VerticalAlignment="Center" />
@@ -28,6 +36,16 @@
 
         <ProgressBar Name="Progreso" Height="18" ShowProgressText="True" />
         <TextBlock Name="Estado" TextWrapping="Wrap" />
+
+        <Border Name="Confirmar" IsVisible="False" BorderBrush="#C42B1C" BorderThickness="1" CornerRadius="4" Padding="10">
+            <StackPanel Spacing="8">
+                <TextBlock Name="ConfirmarTexto" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Content="Cancelar" Click="CancelarReemplazo" />
+                    <Button Content="Reemplazar" Classes="accent" Click="Reemplazar" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
 
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Name="Ultimas" Content="Últimas cargas" Click="VerUltimas" />

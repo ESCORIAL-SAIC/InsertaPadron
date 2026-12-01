@@ -2,7 +2,7 @@
 
 Carga padrones de IIBB en Postgres (esquema `web`): Tucumán 176 y 116, CABA, Buenos Aires
 percepción y retención, Salta riesgo, Formosa, Santa Fe y SIRCIP. Corre en Windows, Linux y macOS,
-con interfaz gráfica (`InsertaPadron`) y de consola (`insertapadron-cli`).
+con interfaz gráfica (`InsertaPadron`) y de consola (`inspa`).
 
 ## Instalar
 
@@ -21,21 +21,26 @@ Host=servidor;Database=base;Username=usuario;Password=clave
 
 ## Uso
 
-GUI: elegir padrón y archivo; valida el formato, muestra vigencia y cantidad, y **Cargar**.
+GUI: elegir padrón y archivo (o arrastrarlo a la ventana); valida el formato, muestra vigencia
+y cantidad, y **Cargar**. Si el período ya está cargado, pregunta si reemplazarlo. Si hay una
+versión nueva publicada, lo avisa arriba con el link de descarga.
 
 CLI:
 
 ```
-insertapadron-cli padrones                      # lista de ids
-insertapadron-cli validar caba padron.txt
-insertapadron-cli cargar caba padron.txt
-insertapadron-cli cargar salta riesgo.txt --trimestre 2 [--anio 2026]
-insertapadron-cli ultimas                       # última fecha cargada por padrón
-insertapadron-cli --version
+inspa padrones                         # lista de ids
+inspa validar caba padron.txt
+inspa cargar caba padron.zip           # .txt, .csv o .zip con un solo archivo adentro
+inspa cargar caba padron.txt --reemplazar
+inspa cargar salta riesgo.txt --trimestre 2 [--anio 2026]
+inspa ultimas                          # última fecha cargada por padrón
+inspa --version                        # y avisa si hay una versión nueva
 ```
 
 Cada carga va en una sola transacción: si una línea falla no se inserta nada.
-SIRCIP ignora registros ya cargados (`ON CONFLICT DO NOTHING`); el resto no.
+Si el período (`fecha_desde`) ya está en la tabla, no carga y sale con código 3; con
+`--reemplazar` borra ese período y lo carga de nuevo, en la misma transacción.
+SIRCIP ignora los registros ya cargados (`ON CONFLICT DO NOTHING`).
 
 ## Desarrollo
 
